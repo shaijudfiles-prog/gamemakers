@@ -1,0 +1,859 @@
+﻿<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>מדריך מפתחי משחקים | כיתות ה–ו</title>
+  <style>
+    :root{
+      --bg:#05060a;
+      --panel:#0a0f1a;
+      --card:#0c1426;
+      --text:#eaffff;
+      --muted:#a6b6ff;
+      --line:rgba(255,255,255,.10);
+
+      --cyan:#00f5ff;
+      --mag:#ff2dff;
+      --lime:#7CFF00;
+      --amber:#ffcc00;
+
+      --shadow: 0 0 20px rgba(0,245,255,.18), 0 0 35px rgba(255,45,255,.12);
+      --radius: 18px;
+      --radius2: 14px;
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      background:
+        radial-gradient(1200px 600px at 15% 10%, rgba(0,245,255,.14), transparent 60%),
+        radial-gradient(900px 500px at 85% 15%, rgba(255,45,255,.14), transparent 60%),
+        radial-gradient(900px 600px at 50% 90%, rgba(124,255,0,.08), transparent 60%),
+        linear-gradient(180deg, #05060a 0%, #05060a 100%);
+      color:var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans Hebrew", "Heebo", sans-serif;
+      line-height:1.35;
+    }
+
+    a{color:var(--cyan)}
+    .wrap{max-width:1100px;margin:0 auto;padding:22px}
+    .header{
+      display:flex;gap:16px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;
+      padding:18px 18px 10px;
+      background: linear-gradient(135deg, rgba(0,245,255,.10), rgba(255,45,255,.08));
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 10px;
+      backdrop-filter: blur(10px);
+      z-index: 9;
+    }
+    .title h1{
+      margin:0;
+      font-size:22px;
+      letter-spacing:.2px;
+      text-shadow: 0 0 10px rgba(0,245,255,.25);
+    }
+    .title p{margin:8px 0 0;color:var(--muted);max-width:740px;font-size:14px}
+    .controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    .btn{
+      border:1px solid var(--line);
+      background: rgba(12,20,38,.72);
+      color: var(--text);
+      padding:10px 12px;
+      border-radius: 999px;
+      cursor:pointer;
+      box-shadow: 0 0 0 rgba(0,0,0,0);
+      transition: transform .08s ease, box-shadow .15s ease, border-color .15s ease;
+      font-weight:600;
+      font-size:13px;
+      user-select:none;
+    }
+    .btn:hover{
+      border-color: rgba(0,245,255,.35);
+      box-shadow: 0 0 18px rgba(0,245,255,.16);
+      transform: translateY(-1px);
+    }
+    .btn:active{transform: translateY(0)}
+    .btn.primary{
+      background: linear-gradient(135deg, rgba(0,245,255,.18), rgba(255,45,255,.14));
+      border-color: rgba(0,245,255,.35);
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap:14px;
+      margin-top:14px;
+    }
+    @media (max-width: 980px){
+      .grid{grid-template-columns:1fr}
+      .header{position:relative;top:auto}
+    }
+
+    .card{
+      background: rgba(12,20,38,.70);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .cardHead{
+      padding:14px 16px;
+      border-bottom:1px solid var(--line);
+      display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+      background: linear-gradient(135deg, rgba(0,245,255,.07), rgba(255,45,255,.05));
+    }
+    .cardHead h2{margin:0;font-size:16px}
+    .pill{
+      display:inline-flex;align-items:center;gap:8px;
+      padding:6px 10px;border-radius:999px;
+      border:1px solid var(--line);
+      color:var(--muted);
+      font-size:12px;
+      background: rgba(10,15,26,.55);
+      white-space:nowrap;
+    }
+    .pill b{color:var(--text)}
+    .cardBody{padding:14px 16px}
+
+    .progressWrap{
+      display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+    }
+    .bar{
+      flex:1;min-width:220px;height:12px;border-radius:999px;
+      background: rgba(255,255,255,.08);
+      border:1px solid var(--line);
+      overflow:hidden;
+      box-shadow: inset 0 0 18px rgba(0,0,0,.35);
+    }
+    .bar > i{
+      display:block;height:100%;width:0%;
+      background: linear-gradient(90deg, rgba(0,245,255,.95), rgba(255,45,255,.90), rgba(124,255,0,.85));
+      box-shadow: 0 0 16px rgba(0,245,255,.22);
+      transition: width .25s ease;
+    }
+
+    .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+    .tab{
+      padding:10px 12px;border-radius: 12px;
+      border:1px solid var(--line);
+      background: rgba(10,15,26,.55);
+      cursor:pointer;
+      font-weight:700;
+      font-size:13px;
+      color: var(--muted);
+      user-select:none;
+    }
+    .tab.active{
+      color: var(--text);
+      border-color: rgba(0,245,255,.35);
+      box-shadow: 0 0 18px rgba(0,245,255,.12);
+      background: linear-gradient(135deg, rgba(0,245,255,.12), rgba(255,45,255,.08));
+    }
+
+    .step{
+      padding:12px 12px;
+      border:1px solid var(--line);
+      border-radius: var(--radius2);
+      background: rgba(10,15,26,.55);
+      margin-top:10px;
+    }
+    .stepTop{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}
+    .stepTop h3{margin:0;font-size:14px}
+    .tag{
+      font-size:12px;
+      padding:6px 10px;border-radius:999px;
+      border:1px solid var(--line);
+      color:var(--muted);
+      background: rgba(0,0,0,.18);
+      white-space:nowrap;
+    }
+    .tag.cyan{border-color: rgba(0,245,255,.35); color:#c8fbff}
+    .tag.mag{border-color: rgba(255,45,255,.35); color:#ffd0ff}
+    .tag.lime{border-color: rgba(124,255,0,.28); color:#e5ffd1}
+    .cols{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+    @media (max-width: 760px){.cols{grid-template-columns:1fr}}
+    ul{margin:8px 0 0; padding:0 18px}
+    li{margin:6px 0; color: var(--text)}
+    .muted{color:var(--muted)}
+    .check{
+      display:flex;align-items:flex-start;gap:10px;
+      padding:10px 10px;
+      border:1px dashed rgba(255,255,255,.16);
+      border-radius: 12px;
+      margin-top:10px;
+      background: rgba(0,0,0,.12);
+    }
+    input[type="checkbox"]{
+      width:18px;height:18px; accent-color: var(--cyan);
+      margin-top:2px;
+    }
+
+    .qa{
+      display:grid; gap:10px;
+    }
+    .q{
+      padding:12px 12px;
+      border:1px solid var(--line);
+      border-radius: var(--radius2);
+      background: rgba(10,15,26,.55);
+    }
+    .q h4{margin:0 0 8px;font-size:14px}
+    .options{display:flex;gap:8px;flex-wrap:wrap}
+    .opt{
+      padding:10px 12px;
+      border-radius: 12px;
+      border:1px solid var(--line);
+      background: rgba(0,0,0,.18);
+      cursor:pointer;
+      font-weight:700;
+      color:var(--text);
+      user-select:none;
+    }
+    .opt:hover{border-color: rgba(0,245,255,.35); box-shadow: 0 0 14px rgba(0,245,255,.10)}
+    .feedback{margin-top:10px;font-size:13px;color:var(--muted)}
+    .good{color:#c8fbff}
+    .warn{color:#ffd0ff}
+
+    .mini{
+      font-size:12px;color:var(--muted)
+    }
+    .kpi{
+      display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px
+    }
+    .kpi .box{
+      padding:12px;border-radius: var(--radius2);
+      border:1px solid var(--line);
+      background: rgba(10,15,26,.55);
+    }
+    .kpi .box b{display:block;font-size:18px;color:var(--text)}
+    .kpi .box span{font-size:12px;color:var(--muted)}
+    .footerNote{padding:12px 16px;color:var(--muted);font-size:12px;border-top:1px solid var(--line)}
+    .smallLink{font-size:12px}
+    .hidden{display:none}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <div class="title">
+        <h1>מדריך מפתחי משחקים דיגיטליים | כיתות ה–ו</h1>
+        <p>
+          מסלול קצר וברור: מה עושים, ממה נמנעים, ואיפה עוצרים לשיח/בדיקה.
+          מתאים לעבודה בזוגות ולניהול פרויקט כיתתי.
+        </p>
+      </div>
+      <div class="controls">
+        <button class="btn primary" id="btnSave">שמור התקדמות</button>
+        <button class="btn" id="btnExport">ייצוא תכנון (JSON)</button>
+        <button class="btn" id="btnReset">איפוס</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <!-- LEFT: main -->
+      <section class="card" aria-label="Main">
+        <div class="cardHead">
+          <h2>המסלול הנכון לפיתוח משחק</h2>
+          <span class="pill"><b id="doneCount">0</b>/<span id="totalCount">0</span> משימות הושלמו</span>
+        </div>
+        <div class="cardBody">
+          <div class="progressWrap">
+            <div class="bar" aria-label="Progress"><i id="barFill"></i></div>
+            <span class="pill">התקדמות: <b id="pct">0%</b></span>
+            <span class="pill">מצב: <b id="status">מתחילים</b></span>
+          </div>
+
+          <div class="tabs" role="tablist" aria-label="Sections">
+            <div class="tab active" data-tab="steps" role="tab" aria-selected="true">שלבים</div>
+            <div class="tab" data-tab="dont" role="tab" aria-selected="false">מה להימנע</div>
+            <div class="tab" data-tab="stops" role="tab" aria-selected="false">נקודות עצירה לשיח</div>
+            <div class="tab" data-tab="check" role="tab" aria-selected="false">בדיקה מהירה</div>
+          </div>
+
+          <!-- Steps -->
+          <div id="tab-steps">
+            <div class="step">
+              <div class="stepTop">
+                <h3>1) רעיון שמספיק ל־2–3 דקות משחק</h3>
+                <span class="tag cyan">מטרה: פוקוס</span>
+              </div>
+              <div class="cols">
+                <div>
+                  <div class="muted mini">מה לעשות</div>
+                  <ul>
+                    <li>לבחור נושא אחד ברור (לדוגמה: “איך AI מגיב לפעולה”).</li>
+                    <li>להגדיר מטרה אחת: מה השחקן צריך ללמוד/להצליח לעשות.</li>
+                    <li>להחליט קהל: תלמיד/ה בכיתה ה–ו.</li>
+                  </ul>
+                </div>
+                <div>
+                  <div class="muted mini">מה להפיק</div>
+                  <ul>
+                    <li>משפט “מה המשחק שלי?”</li>
+                    <li>כותרת + משפט מטרה + שורה “איך מנצחים/מסיימים?”</li>
+                  </ul>
+                </div>
+              </div>
+
+              <label class="check">
+                <input type="checkbox" data-task="idea_done" />
+                <div>
+                  <b>השלמנו: רעיון + מטרה + איך מסיימים</b>
+                  <div class="mini">אם אתם מתלבטים – קצרו. משחק קצר = משחק שמצליח.</div>
+                </div>
+              </label>
+            </div>
+
+            <div class="step">
+              <div class="stepTop">
+                <h3>2) תכנון לפני קוד (סקיצה + חוקים)</h3>
+                <span class="tag mag">מטרה: פחות באגים</span>
+              </div>
+              <div class="cols">
+                <div>
+                  <div class="muted mini">מה לעשות</div>
+                  <ul>
+                    <li>לשרטט 3 מסכים: פתיחה → משחק → סיום.</li>
+                    <li>לכתוב 3 חוקים: “אם… אז…” (לוגיקה).</li>
+                    <li>להחליט קלט: לחיצה/מקלדת/עכבר – רק אחד.</li>
+                  </ul>
+                </div>
+                <div>
+                  <div class="muted mini">מה להפיק</div>
+                  <ul>
+                    <li>טבלת כללים (אירוע → פעולה → תוצאה).</li>
+                    <li>רשימת נכסים: תמונות/צלילים/טקסטים.</li>
+                  </ul>
+                </div>
+              </div>
+
+              <label class="check">
+                <input type="checkbox" data-task="plan_done" />
+                <div>
+                  <b>השלמנו: 3 מסכים + 3 חוקים + קלט אחד</b>
+                  <div class="mini">כל קוד בלי תכנון = תיקונים כפולים.</div>
+                </div>
+              </label>
+            </div>
+
+            <div class="step">
+              <div class="stepTop">
+                <h3>3) אב־טיפוס (Prototype) הכי פשוט שעובד</h3>
+                <span class="tag lime">מטרה: עובד לפני יפה</span>
+              </div>
+              <div class="cols">
+                <div>
+                  <div class="muted mini">מה לעשות</div>
+                  <ul>
+                    <li>לבנות גרסה “מכוערת אבל עובדת”.</li>
+                    <li>להתמקד במנגנון אחד: פעולה → תגובה.</li>
+                    <li>לבדוק: האם אפשר לסיים/להפסיד.</li>
+                  </ul>
+                </div>
+                <div>
+                  <div class="muted mini">מה להפיק</div>
+                  <ul>
+                    <li>כפתור/שליטה אחת שעובדת.</li>
+                    <li>מסך סיום שמופיע.</li>
+                  </ul>
+                </div>
+              </div>
+
+              <label class="check">
+                <input type="checkbox" data-task="proto_done" />
+                <div>
+                  <b>השלמנו: מנגנון אחד עובד + אפשר לסיים</b>
+                  <div class="mini">רק אחרי שזה עובד — משדרגים עיצוב.</div>
+                </div>
+              </label>
+            </div>
+
+            <div class="step">
+              <div class="stepTop">
+                <h3>4) שדרוג חכם: UI, גרפיקה, סאונד</h3>
+                <span class="tag cyan">מטרה: חוויית משתמש</span>
+              </div>
+              <div class="cols">
+                <div>
+                  <div class="muted mini">מה לעשות</div>
+                  <ul>
+                    <li>להוסיף עיצוב בשלבים: קודם קריאות, אחר כך יופי.</li>
+                    <li>להוסיף משוב לשחקן: “יפה!”, “נסו שוב”.</li>
+                    <li>לשמור על מסך נקי: מעט כפתורים.</li>
+                  </ul>
+                </div>
+                <div>
+                  <div class="muted mini">מה להפיק</div>
+                  <ul>
+                    <li>כותרות גדולות, כפתורים בולטים.</li>
+                    <li>צבעי ניאון עקביים (לא קשת).</li>
+                  </ul>
+                </div>
+              </div>
+
+              <label class="check">
+                <input type="checkbox" data-task="ui_done" />
+                <div>
+                  <b>השלמנו: עיצוב קריא + משוב לשחקן</b>
+                  <div class="mini">אם יש עומס — מורידים, לא מוסיפים.</div>
+                </div>
+              </label>
+            </div>
+
+            <div class="step">
+              <div class="stepTop">
+                <h3>5) בדיקות ושיפור (החלק הכי חשוב)</h3>
+                <span class="tag mag">מטרה: איכות</span>
+              </div>
+              <div class="cols">
+                <div>
+                  <div class="muted mini">מה לעשות</div>
+                  <ul>
+                    <li>לתת לחבר/ה לשחק בלי להסביר – ולראות איפה נתקעים.</li>
+                    <li>לתקן 3 תקלות “הכי מפריעות”.</li>
+                    <li>לשפר הוראות: קצר, ברור, בשקופית/מסך פתיחה.</li>
+                  </ul>
+                </div>
+                <div>
+                  <div class="muted mini">מה להפיק</div>
+                  <ul>
+                    <li>רשימת תקלות + מה תיקנו.</li>
+                    <li>גרסה 2: אותו משחק, יותר ברור.</li>
+                  </ul>
+                </div>
+              </div>
+
+              <label class="check">
+                <input type="checkbox" data-task="test_done" />
+                <div>
+                  <b>השלמנו: בדיקת חבר + 3 תיקונים</b>
+                  <div class="mini">משחק טוב = משחק שמבינים לבד.</div>
+                </div>
+              </label>
+            </div>
+
+            <div class="step">
+              <div class="stepTop">
+                <h3>6) שימוש אחראי ב-AI (כמחשבון חשיבה)</h3>
+                <span class="tag lime">מטרה: חוכמה דיגיטלית</span>
+              </div>
+              <div class="cols">
+                <div>
+                  <div class="muted mini">מה לעשות</div>
+                  <ul>
+                    <li>לבקש רעיונות/שמות/משוב – לא “תעשה הכל”.</li>
+                    <li>לבדוק כל תשובה: האם היא מתאימה לגיל ולמטרה.</li>
+                    <li>לא לשתף מידע אישי של תלמידים.</li>
+                  </ul>
+                </div>
+                <div>
+                  <div class="muted mini">מה להימנע</div>
+                  <ul>
+                    <li>להעתיק בלי להבין.</li>
+                    <li>לבנות משחק “ארוך מדי” בגלל ש-AI הציע.</li>
+                    <li>להוסיף תכונות בלי בדיקה.</li>
+                  </ul>
+                </div>
+              </div>
+
+              <label class="check">
+                <input type="checkbox" data-task="ai_done" />
+                <div>
+                  <b>השלמנו: AI עזר לנו לחשוב, ואנחנו אחראים</b>
+                  <div class="mini">AI = יועץ. אתם = המפתחים.</div>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Don't -->
+          <div id="tab-dont" class="hidden">
+            <div class="step">
+              <div class="stepTop">
+                <h3>טעויות נפוצות שמפילֹות פרויקט</h3>
+                <span class="tag mag">כדאי להימנע</span>
+              </div>
+              <ul>
+                <li>מתחילים מעיצוב לפני שיש גרסה עובדת.</li>
+                <li>מוסיפים “עוד ועוד” במקום לסיים קטן ומדויק.</li>
+                <li>עובדים בלי חלוקת תפקידים בזוג.</li>
+                <li>אין מסך סיום ברור / לא יודעים איך “מנצחים”.</li>
+                <li>לא בודקים עם משתמש אמיתי (חבר/ה) לפני הגשה.</li>
+                <li>מעתיקים קוד/תוכן בלי להבין מה הוא עושה.</li>
+              </ul>
+              <label class="check">
+                <input type="checkbox" data-task="avoid_done" />
+                <div>
+                  <b>התחייבות זוגית: אנחנו עובדים קטן → בודקים → משפרים</b>
+                  <div class="mini">זה כלל הזהב. עוזר להצליח.</div>
+                </div>
+              </label>
+            </div>
+
+            <div class="step">
+              <div class="stepTop">
+                <h3>חלוקת עבודה בזוג</h3>
+                <span class="tag cyan">מומלץ</span>
+              </div>
+              <div class="cols">
+                <div>
+                  <ul>
+                    <li><b>מפתח/ת לוגיקה</b>: כללים, תנועה, ניקוד/סיום.</li>
+                    <li><b>מעצב/ת חווייה</b>: מסכים, טקסטים, כפתורים, משוב.</li>
+                  </ul>
+                </div>
+                <div>
+                  <ul>
+                    <li>מחליפים תפקידים פעם אחת במהלך הפרויקט.</li>
+                    <li>כל 10 דקות: “מה עובד? מה תקוע?”</li>
+                  </ul>
+                </div>
+              </div>
+              <label class="check">
+                <input type="checkbox" data-task="pair_done" />
+                <div>
+                  <b>בחרנו תפקידים + החלטנו מתי מחליפים</b>
+                  <div class="mini">כך כולם לומדים והפרויקט מתקדם.</div>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Stops -->
+          <div id="tab-stops" class="hidden">
+            <div class="step">
+              <div class="stepTop">
+                <h3>נקודות עצירה לשיח כיתתי (2 דקות)</h3>
+                <span class="tag lime">מורה מוביל/ה</span>
+              </div>
+              <ul>
+                <li><b>אחרי שלב 2 (תכנון):</b> “מה החוקים של המשחק? איך הפעולה גורמת לתגובה?”</li>
+                <li><b>אחרי שלב 3 (אב-טיפוס):</b> “האם המשחק אפשרי להבנה בלי הסבר?”</li>
+                <li><b>לפני שדרוג עיצוב:</b> “מה חשוב לשחקן לראות כדי לא להתבלבל?”</li>
+                <li><b>אחרי בדיקות:</b> “איזה תיקון שיפר הכי הרבה את המשחק?”</li>
+              </ul>
+              <div class="mini muted">טיפ: בכל עצירה—בוחרים 2 זוגות שמדגימים, והשאר נותנים “משוב של משפט אחד”.</div>
+            </div>
+
+            <div class="step">
+              <div class="stepTop">
+                <h3>תבנית משוב של משפט אחד</h3>
+                <span class="tag mag">כללים למשוב</span>
+              </div>
+              <ul>
+                <li>“אהבתי ש…”</li>
+                <li>“הייתי מבין/ה יותר אם…”</li>
+                <li>“הייתי מציע/ה לשפר את…”</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Check -->
+          <div id="tab-check" class="hidden">
+            <div class="qa" id="qa"></div>
+            <div class="step" style="margin-top:12px">
+              <div class="stepTop">
+                <h3>מוכנות להגשה – צ’ק אחרון</h3>
+                <span class="tag cyan">לפני שמסיימים</span>
+              </div>
+              <label class="check">
+                <input type="checkbox" data-task="ready_controls" />
+                <div><b>יש הוראות קצרות + כפתורים ברורים</b><div class="mini">שחקן חדש מבין תוך 10 שניות.</div></div>
+              </label>
+              <label class="check">
+                <input type="checkbox" data-task="ready_end" />
+                <div><b>יש סוף: ניצחון/הפסד/סיום ברור</b><div class="mini">אין “נתקעתי ולא ידעתי מה לעשות”.</div></div>
+              </label>
+              <label class="check">
+                <input type="checkbox" data-task="ready_bugfree" />
+                <div><b>שיחקנו 3 פעמים בלי באג קריטי</b><div class="mini">אם יש באג—מתקנים לפני עיצוב.</div></div>
+              </label>
+            </div>
+          </div>
+        </div>
+        <div class="footerNote">
+          טיפ ניאון: <span class="muted">משחק טוב לכיתה = קצר, ברור, עם בדיקות. עיצוב רק אחרי שיש “עובד”.</span>
+        </div>
+      </section>
+
+      <!-- RIGHT: dashboard -->
+      <aside class="card" aria-label="Side">
+        <div class="cardHead">
+          <h2>לוח בקרה</h2>
+          <span class="pill">מיקוד: <b>לוגיקה לפני יופי</b></span>
+        </div>
+        <div class="cardBody">
+          <div class="kpi">
+            <div class="box">
+              <b id="kpiNow">שלב 1</b>
+              <span>איפה אתם עכשיו</span>
+            </div>
+            <div class="box">
+              <b id="kpiNext">שלב 2</b>
+              <span>מה עושים אחר כך</span>
+            </div>
+          </div>
+
+          <div class="step" style="margin-top:12px">
+            <div class="stepTop">
+              <h3>מחולל ניסוח ל-AI (רק רעיונות)</h3>
+              <span class="tag lime">פרומפט קצר</span>
+            </div>
+            <div class="mini muted">הדביקו לכלי AI כדי לקבל עזרה לחשיבה (לא “לעשות הכל”).</div>
+            <div style="margin-top:10px">
+              <textarea id="promptBox" style="width:100%;min-height:140px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.18);color:var(--text);padding:10px;font-family:inherit;resize:vertical"></textarea>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
+                <button class="btn primary" id="btnCopy">העתק פרומפט</button>
+                <button class="btn" id="btnRefreshPrompt">רענן לפי ההתקדמות</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="step" style="margin-top:12px">
+            <div class="stepTop">
+              <h3>הערת בטיחות</h3>
+              <span class="tag mag">חשוב</span>
+            </div>
+            <div class="mini muted">
+              לא מזינים ל-AI פרטים אישיים של תלמידים, תמונות פנים, או מידע מזהה.
+              AI הוא עוזר חשיבה, לא מחליף אחריות.
+            </div>
+          </div>
+
+          <div class="footerNote">
+            <span class="smallLink">המלצה: העלו את הקובץ ל-GitHub Pages ושתפו קישור לכיתה.</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const $ = (s, r=document) => r.querySelector(s);
+    const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
+
+    const stateKey = "neonGameDevGuide_v1";
+
+    const tasks = $$('input[type="checkbox"][data-task]');
+    const totalCountEl = $("#totalCount");
+    const doneCountEl  = $("#doneCount");
+    const pctEl = $("#pct");
+    const barFill = $("#barFill");
+    const statusEl = $("#status");
+    const kpiNow = $("#kpiNow");
+    const kpiNext = $("#kpiNext");
+    const promptBox = $("#promptBox");
+
+    const tabBtns = $$(".tab");
+    const tabs = {
+      steps: $("#tab-steps"),
+      dont: $("#tab-dont"),
+      stops: $("#tab-stops"),
+      check: $("#tab-check"),
+    };
+
+    const qaEl = $("#qa");
+    const quiz = [
+      {
+        q: "מה כלל הזהב בפיתוח משחק לכיתה?",
+        options: [
+          {t:"לעצב קודם ואז לבדוק", ok:false, why:"עדיף להפך: קודם עובד, אחר כך יפה."},
+          {t:"לבנות קטן, לבדוק, ואז לשפר", ok:true,  why:"בדיוק: קטן → בדיקה → שיפור."},
+          {t:"להוסיף מלא פיצ'רים כדי להרשים", ok:false, why:"יותר פיצ'רים = יותר תקלות ועומס."},
+        ]
+      },
+      {
+        q: "מה עושים לפני שמתחילים לקודד?",
+        options: [
+          {t:"מחליטים צבעים", ok:false, why:"צבעים חשובים – אבל אחרי שיש תכנון."},
+          {t:"תכנון מסכים וחוקים (אם… אז…)", ok:true, why:"תכנון מוריד באגים ומבלבול."},
+          {t:"מעלים מיד לגרסה סופית", ok:false, why:"צריך אב-טיפוס קודם."},
+        ]
+      },
+      {
+        q: "איך משתמשים ב-AI בצורה נכונה בפרויקט?",
+        options: [
+          {t:"מבקשים ממנו לבנות הכל לבד", ok:false, why:"זה מסוכן ללמידה ולא תמיד מתאים."},
+          {t:"מבקשים רעיונות/משוב ואז בודקים ומתאימים", ok:true, why:"AI יועץ. אתם אחראים."},
+          {t:"מעתיקים בלי להבין כדי לחסוך זמן", ok:false, why:"חוסך רגע – מפיל בהמשך."},
+        ]
+      }
+    ];
+
+    function renderQuiz(){
+      qaEl.innerHTML = "";
+      quiz.forEach((item, idx) => {
+        const wrap = document.createElement("div");
+        wrap.className = "q";
+        wrap.innerHTML = `<h4>${idx+1}. ${item.q}</h4>`;
+        const opts = document.createElement("div");
+        opts.className = "options";
+        const fb = document.createElement("div");
+        fb.className = "feedback";
+        item.options.forEach(opt => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "opt";
+          b.textContent = opt.t;
+          b.addEventListener("click", () => {
+            fb.innerHTML = opt.ok
+              ? `<span class="good">✓ נכון.</span> ${opt.why}`
+              : `<span class="warn">⚠️ לא בדיוק.</span> ${opt.why}`;
+          });
+          opts.appendChild(b);
+        });
+        wrap.appendChild(opts);
+        wrap.appendChild(fb);
+        qaEl.appendChild(wrap);
+      });
+    }
+
+    function getState(){
+      const raw = localStorage.getItem(stateKey);
+      if(!raw) return {};
+      try { return JSON.parse(raw) || {}; } catch { return {}; }
+    }
+    function setState(obj){
+      localStorage.setItem(stateKey, JSON.stringify(obj));
+    }
+
+    function applyState(){
+      const st = getState();
+      tasks.forEach(cb => {
+        cb.checked = !!st[cb.dataset.task];
+      });
+      updateProgress();
+      refreshPrompt();
+    }
+
+    function updateProgress(){
+      const total = tasks.length;
+      const done = tasks.filter(t => t.checked).length;
+
+      totalCountEl.textContent = total.toString();
+      doneCountEl.textContent  = done.toString();
+
+      const pct = total ? Math.round((done/total)*100) : 0;
+      pctEl.textContent = pct + "%";
+      barFill.style.width = pct + "%";
+
+      let status = "מתחילים";
+      if (pct >= 85) status = "כמעט מוכנים להגשה";
+      else if (pct >= 60) status = "בונים ומשפרים";
+      else if (pct >= 35) status = "בונים אב־טיפוס";
+      else if (pct >= 15) status = "בשלב תכנון";
+      statusEl.textContent = status;
+
+      // KPI stage guess
+      const order = ["idea_done","plan_done","proto_done","ui_done","test_done","ai_done"];
+      const labels = ["שלב 1","שלב 2","שלב 3","שלב 4","שלב 5","שלב 6"];
+      let nowIndex = 0;
+      for (let i=0;i<order.length;i++){
+        if (getState()[order[i]]) nowIndex = i+1;
+      }
+      const now = labels[Math.min(nowIndex, labels.length-1)];
+      const next = labels[Math.min(nowIndex+1, labels.length-1)];
+      kpiNow.textContent = now;
+      kpiNext.textContent = (nowIndex >= labels.length-1) ? "סיום" : next;
+    }
+
+    function refreshPrompt(){
+      const st = getState();
+      const parts = [];
+
+      parts.push("את/ה יועץ/ת פיתוח משחקים לתלמידי כיתות ה–ו. עזור/י לנו לחשוב (לא לעשות הכל לבד). כתוב בעברית, קצר, עם נקודות.");
+      parts.push("");
+      parts.push("המשימה: אנחנו מפתחים משחק קצר לכיתה (2–3 דקות משחק), עבודה בזוגות.");
+      parts.push("הנחיות: תן/י הצעה אחת בכל סעיף. בלי חפירות. בלי קוד ארוך. בלי מידע אישי.");
+
+      parts.push("");
+      parts.push("מה כבר עשינו (סמן לפי הרשימה):");
+      const done = Object.entries(st).filter(([k,v]) => v).map(([k]) => k);
+      parts.push(done.length ? ("- הושלם: " + done.join(", ")) : "- עדיין בתחילת הדרך");
+
+      parts.push("");
+      parts.push("בבקשה החזר/י 4 חלקים:");
+      parts.push("1) רעיון חד ומדויק למשחק בנושא 'איך מערכת/משחק מגיבה לפעולת שחקן' (משפט אחד).");
+      parts.push("2) 3 חוקים בסגנון: אם ___ אז ___ (לוגיקה).");
+      parts.push("3) נקודת בדיקה: איך נוודא שהשחקן מבין לבד?");
+      parts.push("4) דבר אחד להימנע ממנו כדי לא להסתבך.");
+
+      promptBox.value = parts.join("\n");
+    }
+
+    function saveProgress(){
+      const st = {};
+      tasks.forEach(cb => st[cb.dataset.task] = cb.checked);
+      setState(st);
+      updateProgress();
+    }
+
+    function exportJSON(){
+      const st = getState();
+      const data = {
+        exportedAt: new Date().toISOString(),
+        tasks: st,
+        progress: {
+          done: tasks.filter(t => t.checked).length,
+          total: tasks.length
+        }
+      };
+      const blob = new Blob([JSON.stringify(data, null, 2)], {type:"application/json"});
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "game-dev-plan.json";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(a.href);
+    }
+
+    function resetAll(){
+      localStorage.removeItem(stateKey);
+      tasks.forEach(cb => cb.checked = false);
+      updateProgress();
+      refreshPrompt();
+    }
+
+    // Tabs
+    function setTab(name){
+      tabBtns.forEach(b => {
+        const active = b.dataset.tab === name;
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-selected", active ? "true" : "false");
+      });
+      Object.entries(tabs).forEach(([k,el]) => {
+        el.classList.toggle("hidden", k !== name);
+      });
+    }
+    tabBtns.forEach(b => b.addEventListener("click", () => setTab(b.dataset.tab)));
+
+    // Events
+    tasks.forEach(cb => cb.addEventListener("change", () => { saveProgress(); refreshPrompt(); }));
+    $("#btnSave").addEventListener("click", () => saveProgress());
+    $("#btnExport").addEventListener("click", () => exportJSON());
+    $("#btnReset").addEventListener("click", () => resetAll());
+    $("#btnRefreshPrompt").addEventListener("click", () => { saveProgress(); refreshPrompt(); });
+
+    $("#btnCopy").addEventListener("click", async () => {
+      try{
+        await navigator.clipboard.writeText(promptBox.value);
+        $("#btnCopy").textContent = "הועתק!";
+        setTimeout(()=>$("#btnCopy").textContent="העתק פרומפט", 900);
+      } catch {
+        alert("לא הצלחתי להעתיק. סמני את הטקסט והעתיקי ידנית.");
+      }
+    });
+
+    // init
+    renderQuiz();
+    applyState();
+    updateProgress();
+    refreshPrompt();
+  </script>
+</body>
+</html>
